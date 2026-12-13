@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import './App.css';
 import { AdminImpactView } from './components/AdminImpactView';
 import { HardwareSimulator, SimulatorPresetId } from './components/HardwareSimulator';
 import { Header } from './components/Header';
@@ -80,7 +81,6 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  // Fetch live Open-Meteo weather whenever city changes or on explicit refresh
   const loadLiveWeather = useCallback(async (cityId: CityOption['id']) => {
     const city = CITIES.find((c) => c.id === cityId) ?? CITIES[0];
     setWeather((prev) => ({
@@ -112,7 +112,6 @@ export default function App() {
     }
   };
 
-  // Compute full breakdown for each zone
   const evaluatedZones = useMemo(() => {
     return zones.map((zone) => ({
       zone,
@@ -120,7 +119,6 @@ export default function App() {
     }));
   }, [zones, weather.airTemp, weather.humidity]);
 
-  // Caretaker Field View prioritizes zones by highest Stress Score
   const prioritizedZones = useMemo(() => {
     return [...evaluatedZones].sort((a, b) => {
       if (b.breakdown.totalScore !== a.breakdown.totalScore) {
@@ -248,7 +246,6 @@ export default function App() {
       return;
     }
 
-    // Post-Watering Recovery
     setZones((prev) => {
       const updated = prev.map((z) => {
         const nextMoisture = Math.min(100, Math.max(54, Math.round(z.deepMoisture + 28)));
@@ -367,7 +364,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col">
+    <div className="rs-app">
       <Header
         activeRole={activeRole}
         onRoleChange={setActiveRole}
@@ -376,132 +373,128 @@ export default function App() {
         criticalCount={criticalZones.length}
       />
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Critical Stress Alert Banner (triggers immediately when any zone hits 5+ pts) */}
-        {criticalZones.length > 0 && (
-          <div
-            role="alert"
-            className="bg-red-50 border border-red-200 rounded-xl px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          >
-            <div className="flex items-start gap-3 min-w-0">
-              <span className="text-red-700 mt-0.5 shrink-0">
-                <AlertTriangleIcon className="w-5 h-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="font-display text-sm font-bold text-red-900">
-                  Critical Subsurface Stress Detected in {criticalZones.length}{' '}
-                  {criticalZones.length === 1 ? 'Zone' : 'Zones'} (Score 5–6/6)
+      <main className="rs-main">
+        <div className="rs-main-inner">
+          {/* Critical Stress Alert Banner */}
+          {criticalZones.length > 0 && (
+            <div role="alert" className="rs-alert-banner">
+              <div className="rs-alert-body">
+                <span className="rs-alert-icon">
+                  <AlertTriangleIcon className="rs-icon-md" />
+                </span>
+                <div>
+                  <div className="rs-alert-title">
+                    Critical Subsurface Stress Detected in {criticalZones.length}{' '}
+                    {criticalZones.length === 1 ? 'Zone' : 'Zones'} (Score 5–6/6)
+                  </div>
+                  <p className="rs-alert-text">
+                    {criticalZones.map((item) => item.zone.name).join(' & ')} — flagging invisible
+                    root &amp; heat stress 5–7 days before visible leaf wilting.
+                  </p>
                 </div>
-                <p className="text-xs sm:text-sm text-red-800 mt-0.5 leading-relaxed">
-                  {criticalZones.map((item) => item.zone.name).join(' & ')} — flagging invisible
-                  root &amp; heat stress 5–7 days before visible leaf wilting.
-                </p>
               </div>
+
+              {activeRole === 'caretaker' ? (
+                <button
+                  type="button"
+                  onClick={() => setTreatTargetZoneId(criticalZones[0].zone.zoneId)}
+                  className="rs-btn rs-btn-danger rs-btn-compact"
+                >
+                  Treat{' '}
+                  {criticalZones[0].zone.zoneId === 'zone-a'
+                    ? 'Zone A'
+                    : criticalZones[0].zone.zoneId === 'zone-b'
+                    ? 'Zone B'
+                    : 'Zone C'}{' '}
+                  Now
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setActiveRole('caretaker')}
+                  className="rs-btn rs-btn-danger rs-btn-compact"
+                >
+                  Open Caretaker View
+                </button>
+              )}
             </div>
+          )}
 
-            {activeRole === 'caretaker' ? (
-              <button
-                type="button"
-                onClick={() => setTreatTargetZoneId(criticalZones[0].zone.zoneId)}
-                className="self-start sm:self-center min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Treat {criticalZones[0].zone.zoneId === 'zone-a' ? 'Zone A' : criticalZones[0].zone.zoneId === 'zone-b' ? 'Zone B' : 'Zone C'} Now
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setActiveRole('caretaker')}
-                className="self-start sm:self-center min-h-[40px] px-4 py-2 text-xs font-semibold text-white bg-red-700 hover:bg-red-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Open Caretaker View
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Confirmation Toast */}
-        {toastMessage && (
-          <div
-            role="status"
-            className="bg-emerald-900 text-emerald-50 rounded-xl px-4 py-3 text-sm font-medium flex items-center gap-2.5"
-          >
-            <CheckCircleIcon className="w-4 h-4 text-emerald-300 shrink-0" />
-            <span>{toastMessage}</span>
-          </div>
-        )}
-
-        {/* Live Weather & Air Thirst Strip (Visible in both views for transparent stress attribution) */}
-        <WeatherStrip
-          weather={weather}
-          onRefreshLive={() => loadLiveWeather(selectedCityId)}
-        />
-
-        {activeRole === 'caretaker' ? (
-          <>
-            {/* Caretaker Section Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-              <div>
-                <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
-                  Sentinel Micro-Zones
-                </h1>
-                <p className="text-sm text-slate-600 mt-1">
-                  37 young urban trees ordered by highest Tree Stress Index ·{' '}
-                  <span className="font-medium text-slate-800">
-                    {activeWarningCount} active {activeWarningCount === 1 ? 'warning' : 'warnings'}
-                  </span>
-                </p>
-              </div>
-              <div className="font-mono-data text-xs text-slate-500">
-                Scale: 0–2 Healthy · 3–4 Warning · 5–6 Critical
-              </div>
+          {/* Confirmation Toast */}
+          {toastMessage && (
+            <div role="status" className="rs-toast">
+              <CheckCircleIcon className="rs-icon-sm" />
+              <span>{toastMessage}</span>
             </div>
+          )}
 
-            {/* 3 Sentinel Micro-Zone Cards (Prioritized by Stress Score) */}
-            <section aria-label="Sentinel Micro-Zone Status Cards" className="rootsentry-zone-grid">
-              {prioritizedZones.map(({ zone, breakdown }, idx) => (
-                <ZoneCard
-                  key={zone.zoneId}
-                  zone={zone}
-                  breakdown={breakdown}
-                  priorityRank={idx + 1}
-                  onOpenTreatModal={(z) => setTreatTargetZoneId(z.zoneId)}
-                  onInspectInSimulator={handleInspectInSimulator}
-                />
-              ))}
-            </section>
-
-            {/* Collapsible Hardware Node Simulator Panel */}
-            <div id="hardware-simulator-anchor">
-              <HardwareSimulator
-                isOpen={simulatorOpen}
-                onToggleOpen={() => setSimulatorOpen((prev) => !prev)}
-                zones={zones}
-                selectedZoneId={simulatorZoneId}
-                onSelectZone={setSimulatorZoneId}
-                onUpdateZone={handleUpdateZone}
-                onApplyPreset={handleApplyPreset}
-                onResetDemo={handleResetDemo}
-              />
-            </div>
-          </>
-        ) : (
-          <AdminImpactView
-            zones={zones}
-            careLog={careLog}
-            onResetDemo={handleResetDemo}
+          {/* Live Weather & Air Thirst Strip */}
+          <WeatherStrip
+            weather={weather}
+            onRefreshLive={() => loadLiveWeather(selectedCityId)}
           />
-        )}
+
+          {activeRole === 'caretaker' ? (
+            <>
+              <div className="rs-section-header">
+                <div>
+                  <h1 className="rs-page-title">Sentinel Micro-Zones</h1>
+                  <p className="rs-page-subtitle">
+                    37 young urban trees ordered by highest Tree Stress Index ·{' '}
+                    <strong>
+                      {activeWarningCount} active{' '}
+                      {activeWarningCount === 1 ? 'warning' : 'warnings'}
+                    </strong>
+                  </p>
+                </div>
+                <div className="rs-scale-legend">
+                  Scale: 0–2 Healthy · 3–4 Warning · 5–6 Critical
+                </div>
+              </div>
+
+              <section aria-label="Sentinel Micro-Zone Status Cards" className="rs-zone-grid">
+                {prioritizedZones.map(({ zone, breakdown }, idx) => (
+                  <ZoneCard
+                    key={zone.zoneId}
+                    zone={zone}
+                    breakdown={breakdown}
+                    priorityRank={idx + 1}
+                    onOpenTreatModal={(z) => setTreatTargetZoneId(z.zoneId)}
+                    onInspectInSimulator={handleInspectInSimulator}
+                  />
+                ))}
+              </section>
+
+              <div id="hardware-simulator-anchor">
+                <HardwareSimulator
+                  isOpen={simulatorOpen}
+                  onToggleOpen={() => setSimulatorOpen((prev) => !prev)}
+                  zones={zones}
+                  selectedZoneId={simulatorZoneId}
+                  onSelectZone={setSimulatorZoneId}
+                  onUpdateZone={handleUpdateZone}
+                  onApplyPreset={handleApplyPreset}
+                  onResetDemo={handleResetDemo}
+                />
+              </div>
+            </>
+          ) : (
+            <AdminImpactView
+              zones={zones}
+              careLog={careLog}
+              onResetDemo={handleResetDemo}
+            />
+          )}
+        </div>
       </main>
 
-      {/* Quiet Minimal Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <footer className="rs-footer">
+        <div className="rs-footer-inner">
           <span>ROOTSENTRY · Early-Warning Urban Tree Stress Monitoring</span>
           <span>Live atmospheric data via Open-Meteo · Local offline-safe storage</span>
         </div>
       </footer>
 
-      {/* Caretaker Treatment & Care Log Modal */}
       <TreatModal
         zone={treatModalTarget?.zone ?? null}
         breakdown={treatModalTarget?.breakdown ?? null}

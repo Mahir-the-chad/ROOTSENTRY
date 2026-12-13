@@ -4,7 +4,7 @@ interface IconProps {
   className?: string;
 }
 
-export const RootSentryMark: React.FC<IconProps> = ({ className = 'w-6 h-6' }) => (
+export const RootSentryMark: React.FC<IconProps> = ({ className = 'rs-icon-brand' }) => (
   <svg
     viewBox="0 0 28 28"
     fill="none"
@@ -34,7 +34,7 @@ export const RootSentryMark: React.FC<IconProps> = ({ className = 'w-6 h-6' }) =
   </svg>
 );
 
-export const AlertTriangleIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const AlertTriangleIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M8.57 3.45L2.27 14.37C1.65 15.44 2.42 16.75 3.66 16.75H16.34C17.58 16.75 18.35 15.44 17.73 14.37L11.43 3.45C10.81 2.38 9.19 2.38 8.57 3.45Z"
@@ -47,7 +47,7 @@ export const AlertTriangleIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }
   </svg>
 );
 
-export const CheckCircleIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const CheckCircleIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.7" />
     <path
@@ -60,7 +60,7 @@ export const CheckCircleIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) 
   </svg>
 );
 
-export const SlidersIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const SlidersIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M3.5 5.5H16.5M3.5 10H16.5M3.5 14.5H16.5"
@@ -74,7 +74,7 @@ export const SlidersIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   </svg>
 );
 
-export const ChevronDownIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const ChevronDownIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M5.5 7.75L10 12.25L14.5 7.75"
@@ -86,7 +86,7 @@ export const ChevronDownIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) 
   </svg>
 );
 
-export const DropletIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const DropletIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M10 2.75C10 2.75 4.75 8.5 4.75 12.25C4.75 15.15 7.1 17.5 10 17.5C12.9 17.5 15.25 15.15 15.25 12.25C15.25 8.5 10 2.75 10 2.75Z"
@@ -97,7 +97,7 @@ export const DropletIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   </svg>
 );
 
-export const CameraIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const CameraIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M3 7C3 6.17 3.67 5.5 4.5 5.5H6.5L7.6 4H12.4L13.5 5.5H15.5C16.33 5.5 17 6.17 17 7V14.5C17 15.33 16.33 16 15.5 16H4.5C3.67 16 3 15.33 3 14.5V7Z"
@@ -109,7 +109,7 @@ export const CameraIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   </svg>
 );
 
-export const RefreshIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const RefreshIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M16.25 10A6.25 6.25 0 1 1 14.4 5.55M16.25 4V7.25H13"
@@ -121,7 +121,7 @@ export const RefreshIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   </svg>
 );
 
-export const CloseIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+export const CloseIcon: React.FC<IconProps> = ({ className = 'rs-icon-sm' }) => (
   <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
     <path
       d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5"

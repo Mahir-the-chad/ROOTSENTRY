@@ -20,89 +20,69 @@ export const ZoneCard: React.FC<ZoneCardProps> = ({
 }) => {
   const meta = ZONE_METADATA[zone.zoneId];
 
-  const statusStyles = {
-    HEALTHY: {
-      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      barActive: 'bg-emerald-600',
-      scoreText: 'text-emerald-700',
-      careBox: 'bg-slate-50 border-slate-200/80',
-      careHeading: 'text-slate-700',
-      cta: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50',
-    },
-    'EARLY WARNING': {
-      badge: 'bg-amber-50 text-amber-800 border-amber-200',
-      barActive: 'bg-amber-500',
-      scoreText: 'text-amber-700',
-      careBox: 'bg-amber-50/50 border-amber-200/70',
-      careHeading: 'text-amber-900',
-      cta: 'bg-[#15803D] text-white hover:bg-[#166534]',
-    },
-    'CRITICAL STRESS': {
-      badge: 'bg-red-50 text-red-700 border-red-200',
-      barActive: 'bg-red-600',
-      scoreText: 'text-red-700',
-      careBox: 'bg-red-50/60 border-red-200/80',
-      careHeading: 'text-red-900',
-      cta: 'bg-[#15803D] text-white hover:bg-[#166534]',
-    },
-  }[breakdown.status];
+  const statusKey =
+    breakdown.status === 'CRITICAL STRESS'
+      ? 'critical'
+      : breakdown.status === 'EARLY WARNING'
+      ? 'warning'
+      : 'healthy';
 
   const isStressed = breakdown.totalScore >= 3;
 
+  const getPtsClass = (pts: 0 | 1 | 2) =>
+    pts === 2 ? 'rs-pts-high' : pts === 1 ? 'rs-pts-mid' : 'rs-pts-low';
+
   return (
-    <article className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-5">
-      <div className="space-y-4">
-        {/* Card Header: Title + Quiet Unboxed Metadata */}
-        <div className="space-y-1.5">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-base font-bold text-slate-900 leading-snug">
-              {zone.name}
-            </h3>
+    <article className="rs-zone-card">
+      <div className="rs-zone-body">
+        {/* Card Header */}
+        <div className="rs-zone-header">
+          <div className="rs-zone-title-row">
+            <h3 className="rs-zone-title">{zone.name}</h3>
             {priorityRank !== undefined && isStressed && (
-              <span className="font-mono-data text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0 pt-0.5">
-                Priority #{priorityRank}
-              </span>
+              <span className="rs-priority-label">Priority #{priorityRank}</span>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
-            <span className="font-medium text-slate-700">{zone.treeCount} Young Trees</span>
-            <span aria-hidden="true">·</span>
+          <div className="rs-zone-meta">
+            <strong>{zone.treeCount} Young Trees</strong>
+            <span className="rs-dot-sep" aria-hidden="true">
+              ·
+            </span>
             <span>{zone.compaction}</span>
             {meta && (
               <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono-data">{meta.shortCode}</span>
+                <span className="rs-dot-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="rs-mono">{meta.shortCode}</span>
               </>
             )}
           </div>
         </div>
 
         {/* Stress Index Readout + Status Badge + 6-Segment Meter */}
-        <div className="space-y-2.5 pt-3 border-t border-slate-100">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-baseline gap-1.5">
-              <span className={`font-mono-data text-2xl font-bold ${statusStyles.scoreText}`}>
+        <div className="rs-zone-section">
+          <div className="rs-score-row">
+            <div className="rs-score-readout">
+              <span className={`rs-score-number rs-score-${statusKey}`}>
                 {breakdown.totalScore}
               </span>
-              <span className="font-mono-data text-xs text-slate-400">/ 6</span>
-              <span className="text-xs text-slate-500 ml-1">Stress Index</span>
+              <span className="rs-score-denom">/ 6</span>
+              <span className="rs-score-caption">Stress Index</span>
             </div>
 
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold tracking-wide rounded-md border whitespace-nowrap shrink-0 ${statusStyles.badge}`}
-            >
+            <span className={`rs-status-badge rs-status-${statusKey}`}>
               {breakdown.status === 'HEALTHY' ? (
-                <CheckCircleIcon className="w-3.5 h-3.5 shrink-0" />
+                <CheckCircleIcon className="rs-icon-sm" />
               ) : (
-                <AlertTriangleIcon className="w-3.5 h-3.5 shrink-0" />
+                <AlertTriangleIcon className="rs-icon-sm" />
               )}
-              {breakdown.status}
+              <span>{breakdown.status}</span>
             </span>
           </div>
 
-          {/* 6-Segment Stress Scale Bar */}
           <div
-            className="grid grid-cols-6 gap-1.5"
+            className="rs-stress-meter"
             role="meter"
             aria-label={`Tree Stress Index ${breakdown.totalScore} out of 6`}
             aria-valuemin={0}
@@ -112,115 +92,85 @@ export const ZoneCard: React.FC<ZoneCardProps> = ({
             {[1, 2, 3, 4, 5, 6].map((segment) => (
               <div
                 key={segment}
-                className={`h-2 rounded-full transition-colors duration-200 ${
-                  segment <= breakdown.totalScore ? statusStyles.barActive : 'bg-slate-100'
+                className={`rs-meter-seg ${
+                  segment <= breakdown.totalScore ? `is-${statusKey}` : ''
                 }`}
               />
             ))}
           </div>
 
           {breakdown.status === 'CRITICAL STRESS' && (
-            <p className="text-xs font-medium text-red-700 leading-relaxed">
-              {breakdown.leadTimeNote}
-            </p>
+            <p className="rs-lead-warning">{breakdown.leadTimeNote}</p>
           )}
         </div>
 
-        {/* Subsurface Telemetry Readouts (3 Factors) */}
-        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
-          <div>
-            <div className="text-[11px] text-slate-500">Deep Moisture</div>
-            <div className="font-mono-data text-base font-semibold text-slate-900 mt-0.5">
-              {Math.round(zone.deepMoisture)}%
-            </div>
-            <div
-              className={`font-mono-data text-[11px] font-medium ${
-                breakdown.moisturePts === 2
-                  ? 'text-red-700'
-                  : breakdown.moisturePts === 1
-                  ? 'text-amber-700'
-                  : 'text-emerald-700'
-              }`}
-            >
+        {/* Subsurface Telemetry Readouts */}
+        <div className="rs-telemetry-grid">
+          <div className="rs-telemetry-cell">
+            <span className="rs-telemetry-label">Deep Moisture</span>
+            <span className="rs-telemetry-val">{Math.round(zone.deepMoisture)}%</span>
+            <span className={`rs-telemetry-pts ${getPtsClass(breakdown.moisturePts)}`}>
               +{breakdown.moisturePts} pt{breakdown.moisturePts === 1 ? '' : 's'}
-            </div>
+            </span>
           </div>
 
-          <div>
-            <div className="text-[11px] text-slate-500">Soil Temp (25cm)</div>
-            <div className="font-mono-data text-base font-semibold text-slate-900 mt-0.5">
-              {Math.round(zone.soilTemp)}°C
-            </div>
-            <div
-              className={`font-mono-data text-[11px] font-medium ${
-                breakdown.soilHeatPts === 2
-                  ? 'text-red-700'
-                  : breakdown.soilHeatPts === 1
-                  ? 'text-amber-700'
-                  : 'text-emerald-700'
-              }`}
-            >
+          <div className="rs-telemetry-cell">
+            <span className="rs-telemetry-label">Soil Temp (25cm)</span>
+            <span className="rs-telemetry-val">{Math.round(zone.soilTemp)}°C</span>
+            <span className={`rs-telemetry-pts ${getPtsClass(breakdown.soilHeatPts)}`}>
               +{breakdown.soilHeatPts} pt{breakdown.soilHeatPts === 1 ? '' : 's'}
-            </div>
+            </span>
           </div>
 
-          <div>
-            <div className="text-[11px] text-slate-500">Air Thirst</div>
-            <div className="font-mono-data text-base font-semibold text-slate-900 mt-0.5">
-              {breakdown.vpd.toFixed(1)} kPa
-            </div>
-            <div
-              className={`font-mono-data text-[11px] font-medium ${
-                breakdown.airThirstPts === 2
-                  ? 'text-red-700'
-                  : breakdown.airThirstPts === 1
-                  ? 'text-amber-700'
-                  : 'text-emerald-700'
-              }`}
-            >
+          <div className="rs-telemetry-cell">
+            <span className="rs-telemetry-label">Air Thirst</span>
+            <span className="rs-telemetry-val">{breakdown.vpd.toFixed(1)} kPa</span>
+            <span className={`rs-telemetry-pts ${getPtsClass(breakdown.airThirstPts)}`}>
               +{breakdown.airThirstPts} pt{breakdown.airThirstPts === 1 ? '' : 's'}
-            </div>
+            </span>
           </div>
         </div>
 
         {/* Compound Diagnosis */}
-        <div className="pt-3 border-t border-slate-100">
-          <div className="text-xs font-semibold text-slate-500 mb-1">Compound Diagnosis</div>
-          <p className="text-sm text-slate-800 leading-relaxed">{breakdown.diagnosis}</p>
+        <div className="rs-zone-section">
+          <span className="rs-field-label">Compound Diagnosis</span>
+          <p className="rs-diagnosis-text">{breakdown.diagnosis}</p>
         </div>
 
         {/* Prescribed Care */}
-        <div className={`rounded-lg border p-3.5 ${statusStyles.careBox}`}>
-          <div className={`text-xs font-semibold mb-1 ${statusStyles.careHeading}`}>
+        <div className={`rs-care-box rs-care-${statusKey}`}>
+          <span className={`rs-care-heading rs-care-heading-${statusKey}`}>
             Prescribed Care
-          </div>
-          <p className="text-sm text-slate-800 leading-relaxed">{breakdown.prescribedCare}</p>
+          </span>
+          <p className="rs-care-text">{breakdown.prescribedCare}</p>
         </div>
       </div>
 
       {/* Footer Actions */}
-      <div className="space-y-2.5 pt-2">
-        <div className="flex flex-col sm:flex-row gap-2">
+      <div className="rs-zone-footer">
+        <div className="rs-zone-actions">
           <button
             type="button"
             onClick={() => onOpenTreatModal(zone)}
-            className={`flex-1 min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${statusStyles.cta}`}
+            className={`rs-btn rs-btn-block ${
+              isStressed ? 'rs-btn-primary' : 'rs-btn-secondary'
+            }`}
           >
-            <DropletIcon className="w-4 h-4 shrink-0" />
+            <DropletIcon className="rs-icon-sm" />
             <span>Mark Treated & Log Care</span>
           </button>
 
           <button
             type="button"
             onClick={() => onInspectInSimulator(zone.zoneId)}
-            className="min-h-[44px] px-3 py-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="rs-btn rs-btn-ghost"
           >
             Tune Node
           </button>
         </div>
 
         {zone.lastTreatedAt && (
-          <p className="text-xs text-slate-500 text-center sm:text-left">
+          <p className="rs-last-treated">
             Last care logged: {formatShortTimestamp(zone.lastTreatedAt)}
           </p>
         )}

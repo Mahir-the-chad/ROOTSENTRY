@@ -1,94 +1,126 @@
-@import "tailwindcss";
+/* ROOTSENTRY Global Reset & Design Tokens (100% Standard CSS, Zero Tailwind Dependency) */
 
-@layer base {
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
+:root {
+  --rs-bg: #f8fafc;
+  --rs-surface: #ffffff;
+  --rs-surface-muted: #f1f5f9;
+  --rs-surface-subtle: #f8fafc;
 
-  html,
-  body {
-    max-width: 100%;
-    overflow-x: clip;
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  }
+  --rs-border: #e2e8f0;
+  --rs-border-strong: #cbd5e1;
+  --rs-divider: #f1f5f9;
 
-  h1,
-  h2,
-  h3,
-  h4,
-  .font-display {
-    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    text-wrap: balance;
-  }
+  --rs-text: #0f172a;
+  --rs-text-secondary: #334155;
+  --rs-text-muted: #64748b;
 
-  .font-mono-data {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-variant-numeric: tabular-nums;
-  }
+  --rs-brand: #15803d;
+  --rs-brand-hover: #166534;
+  --rs-brand-soft: #f0fdf4;
+  --rs-brand-border: #bbf7d0;
+
+  --rs-emerald: #047857;
+  --rs-emerald-bar: #059669;
+  --rs-emerald-bg: #ecfdf5;
+  --rs-emerald-border: #a7f3d0;
+
+  --rs-amber: #b45309;
+  --rs-amber-bar: #d97706;
+  --rs-amber-bg: #fffbeb;
+  --rs-amber-border: #fde68a;
+
+  --rs-red: #b91c1c;
+  --rs-red-bar: #dc2626;
+  --rs-red-bg: #fef2f2;
+  --rs-red-border: #fecaca;
+
+  --rs-radius-sm: 8px;
+  --rs-radius-md: 12px;
+  --rs-radius-lg: 16px;
+  --rs-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --rs-shadow-modal: 0 20px 40px rgba(15, 23, 42, 0.18);
+
+  --rs-font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --rs-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --rs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-/* Safe responsive auto-fit grid that never overflows narrow viewports */
-.rootsentry-zone-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 1.25rem;
-}
-
-.rootsentry-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 1rem;
-}
-
-/* Tactile custom range input styling for Hardware Node Simulator */
-input[type="range"].rs-slider {
-  -webkit-appearance: none;
-  appearance: none;
+html,
+body {
+  margin: 0;
+  padding: 0;
   width: 100%;
-  height: 8px;
-  border-radius: 9999px;
-  background: #e2e8f0;
-  outline: none;
-  cursor: pointer;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--rs-font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-input[type="range"].rs-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: #15803d;
-  border: 3px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
 }
 
-input[type="range"].rs-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.08);
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
 }
 
-input[type="range"].rs-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: #15803d;
-  border: 3px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--rs-font-display);
+  color: var(--rs-text);
+  text-wrap: balance;
 }
 
-input[type="range"].rs-slider:focus-visible {
-  outline: 2px solid #15803d;
-  outline-offset: 4px;
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+.rs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.rs-mono {
+  font-family: var(--rs-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -98,5 +130,6 @@ input[type="range"].rs-slider:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

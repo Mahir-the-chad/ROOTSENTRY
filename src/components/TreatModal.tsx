@@ -81,18 +81,18 @@ export const TreatModal: React.FC<TreatModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="treat-modal-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4"
+      className="rs-modal-backdrop"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 shadow-xl max-h-[92vh] overflow-y-auto">
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200">
+      <div className="rs-modal-panel">
+        <div className="rs-modal-header">
           <div>
-            <h2 id="treat-modal-title" className="font-display text-lg font-bold text-slate-900">
+            <h2 id="treat-modal-title" className="rs-modal-title">
               Mark Treated & Log Care
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="rs-modal-subtitle">
               {zone.name} · {zone.treeCount} Young Trees
             </p>
           </div>
@@ -100,28 +100,26 @@ export const TreatModal: React.FC<TreatModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="min-w-[40px] min-h-[40px] -mr-2 -mt-1 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+            className="rs-icon-close-btn"
           >
-            <CloseIcon className="w-5 h-5" />
+            <CloseIcon className="rs-icon-md" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-5">
+        <form onSubmit={handleSubmit} className="rs-modal-form">
           {/* Expected Recovery Preview */}
-          <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-lg p-3.5">
-            <div className="text-xs font-semibold text-emerald-900 mb-2">
-              Expected Post-Treatment Recovery
-            </div>
-            <div className="grid grid-cols-2 gap-3 font-mono-data text-xs">
+          <div className="rs-recovery-box">
+            <span className="rs-recovery-title">Expected Post-Treatment Recovery</span>
+            <div className="rs-recovery-grid">
               <div>
-                <span className="text-slate-600 block">Deep Moisture (+25%)</span>
-                <span className="text-sm font-bold text-emerald-800">
+                <span className="rs-recovery-label">Deep Moisture (+25%)</span>
+                <span className="rs-recovery-val">
                   {Math.round(zone.deepMoisture)}% → {projectedMoisture}%
                 </span>
               </div>
               <div>
-                <span className="text-slate-600 block">Soil Temp (-3°C)</span>
-                <span className="text-sm font-bold text-emerald-800">
+                <span className="rs-recovery-label">Soil Temp (-3°C)</span>
+                <span className="rs-recovery-val">
                   {Math.round(zone.soilTemp)}°C → {projectedSoilTemp}°C
                 </span>
               </div>
@@ -129,8 +127,8 @@ export const TreatModal: React.FC<TreatModalProps> = ({
           </div>
 
           {/* Care Note Input */}
-          <div className="space-y-2">
-            <label htmlFor="care-note" className="block text-sm font-semibold text-slate-800">
+          <div className="rs-form-field">
+            <label htmlFor="care-note" className="rs-form-label">
               Field Care Note
             </label>
             <textarea
@@ -139,15 +137,15 @@ export const TreatModal: React.FC<TreatModalProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g., Applied 15L slow deep-root watering per pit and added dry leaf mulch..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#15803D]/30 focus:border-[#15803D]"
+              className="rs-textarea"
             />
-            <div className="flex flex-wrap gap-1.5">
+            <div className="rs-quick-notes">
               {QUICK_NOTES.map((template) => (
                 <button
                   key={template}
                   type="button"
                   onClick={() => setNote(template)}
-                  className="text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer text-left"
+                  className="rs-quick-note-btn"
                 >
                   + {template}
                 </button>
@@ -155,31 +153,29 @@ export const TreatModal: React.FC<TreatModalProps> = ({
             </div>
           </div>
 
-          {/* Optional Photo Upload (Canvas Compressed) */}
-          <div className="space-y-2">
-            <span className="block text-sm font-semibold text-slate-800">
-              Optional Field Photo
-            </span>
-            <label className="min-h-[44px] px-4 py-2.5 rounded-lg border border-dashed border-slate-300 hover:border-[#15803D] bg-slate-50 hover:bg-emerald-50/40 flex items-center justify-center gap-2 text-sm font-medium text-slate-700 transition-colors cursor-pointer">
-              <CameraIcon className="w-4 h-4 text-slate-500" />
+          {/* Optional Photo Upload */}
+          <div className="rs-form-field">
+            <span className="rs-form-label">Optional Field Photo</span>
+            <label className="rs-upload-label">
+              <CameraIcon className="rs-icon-sm" />
               <span>{photoDataUrl ? 'Replace Field Photo' : 'Attach or Capture Photo'}</span>
               <input
                 type="file"
                 accept="image/*"
                 capture="environment"
                 onChange={handlePhotoChange}
-                className="sr-only"
+                className="rs-sr-only"
               />
             </label>
 
-            {photoStatus && <p className="text-xs text-slate-500">{photoStatus}</p>}
+            {photoStatus && <p className="rs-helper-text">{photoStatus}</p>}
 
             {photoDataUrl && (
-              <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+              <div className="rs-photo-preview-wrap">
                 <img
                   src={photoDataUrl}
                   alt="Compressed field care verification preview"
-                  className="w-full max-h-44 object-cover"
+                  className="rs-photo-preview-img"
                 />
                 <button
                   type="button"
@@ -187,7 +183,7 @@ export const TreatModal: React.FC<TreatModalProps> = ({
                     setPhotoDataUrl(undefined);
                     setPhotoStatus('');
                   }}
-                  className="absolute top-2 right-2 px-2.5 py-1 text-xs font-semibold bg-slate-900/80 text-white rounded-md hover:bg-slate-900 cursor-pointer"
+                  className="rs-photo-remove-btn"
                 >
                   Remove
                 </button>
@@ -195,21 +191,17 @@ export const TreatModal: React.FC<TreatModalProps> = ({
             )}
           </div>
 
-          {/* Modal Action Footer */}
-          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 cursor-pointer"
-            >
+          {/* Modal Footer */}
+          <div className="rs-modal-footer">
+            <button type="button" onClick={onClose} className="rs-btn rs-btn-secondary">
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCompressing}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+              className="rs-btn rs-btn-primary"
             >
-              <DropletIcon className="w-4 h-4" />
+              <DropletIcon className="rs-icon-sm" />
               <span>Save Treatment & Restore Zone</span>
             </button>
           </div>

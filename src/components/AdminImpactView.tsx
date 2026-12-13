@@ -23,7 +23,6 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
   const trendData = useMemo(() => buildSevenDayTrend(zoneA, zoneC), [zoneA, zoneC]);
   const activeDay = trendData[selectedDayIndex] ?? trendData[trendData.length - 1];
 
-  // Dynamic KPIs grounded in live zone telemetry & care log
   const totalTrees = zones.reduce((sum, z) => sum + z.treeCount, 0);
   const activeAlertZones = zones.filter((z) => z.stressScore >= 3).length;
   const historicalEarlyAlerts = trendData.slice(0, 6).filter((d) => d.zoneAScore >= 3).length + 2;
@@ -32,15 +31,14 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
   const healthyTreesToday = zones
     .filter((z) => z.stressScore <= 2)
     .reduce((sum, z) => sum + z.treeCount, 0);
-  // 6 prior days of skipped watering on healthy garden/perimeter cycles + today's skipped healthy zones (15L/tree)
   const estimatedWaterSavedLiters = 1200 + healthyTreesToday * 15;
 
-  // SVG Chart Geometry
+  // Responsive SVG geometry (scales cleanly via viewBox with max-width: 100%)
   const chartW = 680;
-  const chartH = 248;
-  const padLeft = 42;
+  const chartH = 256;
+  const padLeft = 40;
   const padRight = 24;
-  const padTop = 20;
+  const padTop = 22;
   const padBottom = 38;
   const plotW = chartW - padLeft - padRight;
   const plotH = chartH - padTop - padBottom;
@@ -60,14 +58,12 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
   )},${padTop + plotH}`;
 
   return (
-    <div className="space-y-6">
+    <div className="rs-admin-stack">
       {/* Top Section Heading + Reset Demo Action */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="rs-section-header">
         <div>
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900">
-            Campus & Municipal Impact Summary
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <h1 className="rs-page-title">Campus &amp; Municipal Impact Summary</h1>
+          <p className="rs-page-subtitle">
             Sentinel tree coverage, early subsurface stress trends, and verified caretaker interventions.
           </p>
         </div>
@@ -75,94 +71,78 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
         <button
           type="button"
           onClick={onResetDemo}
-          className="self-start sm:self-auto min-h-[40px] px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+          className="rs-btn rs-btn-secondary rs-btn-compact"
         >
-          <RefreshIcon className="w-3.5 h-3.5" />
+          <RefreshIcon className="rs-icon-sm" />
           <span>Reset Demo Data</span>
         </button>
       </div>
 
       {/* 4 Clean KPI Cards */}
-      <section aria-label="Key Performance Indicators" className="rootsentry-kpi-grid">
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs font-semibold text-slate-500">Total Trees Protected</div>
-          <div className="font-mono-data text-3xl font-bold text-slate-900 mt-2">
-            {totalTrees}
-          </div>
-          <div className="text-xs text-slate-500 mt-1.5">
-            Monitored via 3 Sentinel Micro-Zone hubs
-          </div>
+      <section aria-label="Key Performance Indicators" className="rs-kpi-grid">
+        <div className="rs-kpi-card">
+          <span className="rs-kpi-label">Total Trees Protected</span>
+          <span className="rs-kpi-value">{totalTrees}</span>
+          <span className="rs-kpi-sub">Monitored via 3 Sentinel Micro-Zone hubs</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs font-semibold text-slate-500">Early Alerts Triggered</div>
-          <div className="font-mono-data text-3xl font-bold text-amber-700 mt-2">
-            {earlyAlertsTriggered}
-          </div>
-          <div className="text-xs text-slate-500 mt-1.5">
+        <div className="rs-kpi-card">
+          <span className="rs-kpi-label">Early Alerts Triggered</span>
+          <span className="rs-kpi-value rs-kpi-value-amber">{earlyAlertsTriggered}</span>
+          <span className="rs-kpi-sub">
             {activeAlertZones} active zone{activeAlertZones === 1 ? '' : 's'} flagged today
-          </div>
+          </span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs font-semibold text-slate-500">
-            Avg. Lead Time Before Wilting
-          </div>
-          <div className="font-mono-data text-3xl font-bold text-[#15803D] mt-2">
-            5.5 Days
-          </div>
-          <div className="text-xs text-slate-500 mt-1.5">
-            Subsurface root detection ahead of leaf drop
-          </div>
+        <div className="rs-kpi-card">
+          <span className="rs-kpi-label">Avg. Lead Time Before Wilting</span>
+          <span className="rs-kpi-value rs-kpi-value-brand">5.5 Days</span>
+          <span className="rs-kpi-sub">Subsurface root detection ahead of leaf drop</span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="text-xs font-semibold text-slate-500">Estimated Water Saved</div>
-          <div className="font-mono-data text-3xl font-bold text-[#15803D] mt-2">
+        <div className="rs-kpi-card">
+          <span className="rs-kpi-label">Estimated Water Saved</span>
+          <span className="rs-kpi-value rs-kpi-value-brand">
             {estimatedWaterSavedLiters.toLocaleString()} L
-          </div>
-          <div className="text-xs text-slate-500 mt-1.5">
+          </span>
+          <span className="rs-kpi-sub">
             By skipping watering on healthy root zones ({healthyTreesToday} trees today)
-          </div>
+          </span>
         </div>
       </section>
 
-      {/* 7-Day Stress Trend Comparison Chart (Pure SVG) */}
-      <section
-        aria-label="7-Day Stress Trend Comparison"
-        className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5"
-      >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* 7-Day Stress Trend Comparison Chart (Pure Responsive SVG) */}
+      <section aria-label="7-Day Stress Trend Comparison" className="rs-chart-card">
+        <div className="rs-chart-header">
           <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-slate-900">
+            <h2 className="rs-chart-title">
               7-Day Stress Trend: Concrete-Pit vs. Garden-Bed Trees
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="rs-chart-subtitle">
               Compares daily 0–6 Tree Stress Index between Zone A (Concrete Strip) and Zone C (Shaded Garden Bed). Tap any day to inspect.
             </p>
           </div>
 
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-700 shrink-0">
-            <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-red-600 rounded-full inline-block" />
+          <div className="rs-chart-legend">
+            <span className="rs-legend-item">
+              <span className="rs-legend-swatch rs-swatch-zone-a" />
               Zone A · Concrete Pit
             </span>
-            <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-[#15803D] rounded-full inline-block" />
+            <span className="rs-legend-item">
+              <span className="rs-legend-swatch rs-swatch-zone-c" />
               Zone C · Garden Bed
             </span>
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto">
+        <div className="rs-chart-svg-wrap">
           <svg
             viewBox={`0 0 ${chartW} ${chartH}`}
-            className="w-full h-auto min-w-[320px] select-none"
+            className="rs-chart-svg"
             role="img"
             aria-label="7-Day Stress Trend Comparison Chart between Zone A Concrete-Pit Trees and Zone C Garden-Bed Trees"
           >
-            {/* Critical Zone Subtle Tint (5–6) */}
+            {/* Critical Zone Tint (5–6) */}
             <rect
               x={padLeft}
               y={getY(6)}
@@ -170,7 +150,7 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
               height={getY(5) - getY(6)}
               fill="#FEF2F2"
             />
-            {/* Early Warning Subtle Tint (3–5) */}
+            {/* Early Warning Tint (3–5) */}
             <rect
               x={padLeft}
               y={getY(5)}
@@ -200,9 +180,9 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
                     x={padLeft - 12}
                     y={y + 4}
                     textAnchor="end"
-                    fontSize="11"
+                    fontSize="12"
                     fill="#64748B"
-                    className="font-mono-data"
+                    className="rs-mono"
                   >
                     {score}
                   </text>
@@ -210,23 +190,23 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
               );
             })}
 
-            {/* Threshold Annotations inside right margin */}
+            {/* Threshold Annotations */}
             <text
               x={chartW - padRight - 4}
-              y={getY(5) - 5}
+              y={getY(5) - 6}
               textAnchor="end"
-              fontSize="10"
-              fontWeight="600"
+              fontSize="11"
+              fontWeight="700"
               fill="#B91C1C"
             >
               Critical (5+)
             </text>
             <text
               x={chartW - padRight - 4}
-              y={getY(3) - 5}
+              y={getY(3) - 6}
               textAnchor="end"
-              fontSize="10"
-              fontWeight="600"
+              fontSize="11"
+              fontWeight="700"
               fill="#B45309"
             >
               Warning (3+)
@@ -243,7 +223,7 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
               strokeDasharray="3 3"
             />
 
-            {/* Subtle Area Fills */}
+            {/* Area Fills */}
             <polygon points={zoneAArea} fill="#DC2626" fillOpacity="0.08" />
             <polygon points={zoneCArea} fill="#15803D" fillOpacity="0.08" />
 
@@ -251,7 +231,7 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
             <polyline
               fill="none"
               stroke="#DC2626"
-              strokeWidth="2.5"
+              strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={zoneAPoints}
@@ -261,7 +241,7 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
             <polyline
               fill="none"
               stroke="#15803D"
-              strokeWidth="2.5"
+              strokeWidth="2.8"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={zoneCPoints}
@@ -276,11 +256,10 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
               return (
                 <g
                   key={d.dateLabel}
-                  className="cursor-pointer"
+                  style={{ cursor: 'pointer' }}
                   onClick={() => setSelectedDayIndex(idx)}
                   onMouseEnter={() => setSelectedDayIndex(idx)}
                 >
-                  {/* Wide invisible touch target column */}
                   <rect
                     x={cx - 32}
                     y={padTop}
@@ -288,11 +267,10 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
                     height={plotH + padBottom}
                     fill="transparent"
                   />
-
                   <circle
                     cx={cx}
                     cy={ya}
-                    r={isSelected ? 6 : 4.2}
+                    r={isSelected ? 6.5 : 4.5}
                     fill="#DC2626"
                     stroke="#FFFFFF"
                     strokeWidth="2"
@@ -300,17 +278,16 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
                   <circle
                     cx={cx}
                     cy={yc}
-                    r={isSelected ? 6 : 4.2}
+                    r={isSelected ? 6.5 : 4.5}
                     fill="#15803D"
                     stroke="#FFFFFF"
                     strokeWidth="2"
                   />
-
                   <text
                     x={cx}
-                    y={chartH - 14}
+                    y={chartH - 12}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="12"
                     fontWeight={isSelected || d.isToday ? '700' : '500'}
                     fill={isSelected ? '#0F172A' : '#64748B'}
                   >
@@ -322,106 +299,94 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
           </svg>
         </div>
 
-        {/* Selected Day Quantitative Breakdown Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 text-xs">
+        {/* Selected Day Breakdown */}
+        <div className="rs-chart-detail-grid">
           <div>
-            <div className="text-slate-500">Selected Reading</div>
-            <div className="font-display text-sm font-bold text-slate-900 mt-0.5">
+            <div className="rs-chart-detail-label">Selected Reading</div>
+            <div className="rs-chart-detail-date">
               {activeDay.dayLabel} · {activeDay.dateLabel}
               {activeDay.isToday ? ' (Live)' : ''}
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:block">
-            <div className="text-red-700 font-semibold">Zone A · Concrete Pit</div>
-            <div className="font-mono-data text-slate-800 mt-0.5">
-              Score <span className="font-bold">{activeDay.zoneAScore}/6</span> · Soil{' '}
-              {activeDay.zoneASoilTemp}°C · Moisture {activeDay.zoneAMoisture}%
+          <div>
+            <div className="rs-chart-detail-label rs-chart-detail-label-a">
+              Zone A · Concrete Pit
+            </div>
+            <div className="rs-chart-detail-val">
+              Score <strong>{activeDay.zoneAScore}/6</strong> · Soil {activeDay.zoneASoilTemp}°C ·
+              Moisture {activeDay.zoneAMoisture}%
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:block">
-            <div className="text-[#15803D] font-semibold">Zone C · Garden Bed</div>
-            <div className="font-mono-data text-slate-800 mt-0.5">
-              Score <span className="font-bold">{activeDay.zoneCScore}/6</span> · Soil{' '}
-              {activeDay.zoneCSoilTemp}°C · Moisture {activeDay.zoneCMoisture}%
+          <div>
+            <div className="rs-chart-detail-label rs-chart-detail-label-c">
+              Zone C · Garden Bed
+            </div>
+            <div className="rs-chart-detail-val">
+              Score <strong>{activeDay.zoneCScore}/6</strong> · Soil {activeDay.zoneCSoilTemp}°C ·
+              Moisture {activeDay.zoneCMoisture}%
             </div>
           </div>
         </div>
       </section>
 
       {/* Read-Only Care Intervention Audit Log */}
-      <section
-        aria-label="Care Intervention Audit Log"
-        className="bg-white border border-slate-200 rounded-xl overflow-hidden"
-      >
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+      <section aria-label="Care Intervention Audit Log" className="rs-log-card">
+        <div className="rs-log-header">
           <div>
-            <h2 className="font-display text-base font-bold text-slate-900">
-              Care Intervention Audit Log
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="rs-chart-title">Care Intervention Audit Log</h2>
+            <p className="rs-chart-subtitle">
               Read-only record of completed caretaker treatments, recovery deltas, and field photos.
             </p>
           </div>
-          <span className="font-mono-data text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0">
+          <span className="rs-log-count">
             {careLog.length} {careLog.length === 1 ? 'Entry' : 'Entries'}
           </span>
         </div>
 
         {careLog.length === 0 ? (
-          <div className="p-8 text-center">
-            <p className="text-sm font-medium text-slate-700">
-              No care interventions logged yet.
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
+          <div className="rs-log-empty">
+            <p className="rs-log-zone-name">No care interventions logged yet.</p>
+            <p className="rs-helper-text">
               Switch to Caretaker Field View and select &ldquo;Mark Treated &amp; Log Care&rdquo; on any zone to record a field visit.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="rs-log-list">
             {careLog.map((entry) => (
-              <div
-                key={entry.id}
-                className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-slate-50/60 transition-colors"
-              >
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className="font-display text-sm font-bold text-slate-900">
-                      {entry.zoneName}
-                    </span>
-                    <span className="text-slate-300" aria-hidden="true">
+              <div key={entry.id} className="rs-log-row">
+                <div className="rs-log-content">
+                  <div className="rs-log-meta">
+                    <span className="rs-log-zone-name">{entry.zoneName}</span>
+                    <span className="rs-dot-sep" aria-hidden="true">
                       ·
                     </span>
-                    <span className="text-xs text-slate-500">
-                      {entry.treeCount} Trees
-                    </span>
-                    <span className="text-slate-300" aria-hidden="true">
+                    <span>{entry.treeCount} Trees</span>
+                    <span className="rs-dot-sep" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-mono-data text-xs text-slate-500">
-                      {formatShortTimestamp(entry.timestamp)}
-                    </span>
+                    <span className="rs-mono">{formatShortTimestamp(entry.timestamp)}</span>
                   </div>
 
-                  <p className="text-sm text-slate-700 leading-relaxed">{entry.note}</p>
+                  <p className="rs-log-note">{entry.note}</p>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-data text-xs text-slate-600 pt-1">
+                  <div className="rs-log-deltas">
                     <span>
                       Moisture:{' '}
-                      <strong className="text-emerald-700">
+                      <span className="rs-delta-good">
                         {entry.beforeMoisture}% → {entry.afterMoisture}%
-                      </strong>
+                      </span>
                     </span>
                     <span>
                       Soil Temp:{' '}
-                      <strong className="text-emerald-700">
+                      <span className="rs-delta-good">
                         {entry.beforeSoilTemp}°C → {entry.afterSoilTemp}°C
-                      </strong>
+                      </span>
                     </span>
                     <span>
                       Stress:{' '}
-                      <strong className="text-slate-900">
+                      <strong>
                         {entry.beforeScore}/6 → {entry.afterScore}/6
                       </strong>
                     </span>
@@ -437,13 +402,13 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
                         caption: `${entry.zoneName} — ${formatShortTimestamp(entry.timestamp)}`,
                       })
                     }
-                    className="shrink-0 w-24 h-20 rounded-lg overflow-hidden border border-slate-200 hover:border-[#15803D] transition-colors cursor-pointer bg-slate-100"
+                    className="rs-log-thumb-btn"
                     title="View field photo"
                   >
                     <img
                       src={entry.photoDataUrl}
                       alt={`Field care photo for ${entry.zoneName}`}
-                      className="w-full h-full object-cover"
+                      className="rs-log-thumb-img"
                     />
                   </button>
                 )}
@@ -459,30 +424,25 @@ export const AdminImpactView: React.FC<AdminImpactViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Field photo preview"
-          className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4"
+          className="rs-modal-backdrop"
           onClick={() => setLightboxPhoto(null)}
         >
-          <div
-            className="bg-white rounded-xl overflow-hidden max-w-xl w-full shadow-2xl border border-slate-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200">
-              <span className="text-xs font-semibold text-slate-700 truncate">
-                {lightboxPhoto.caption}
-              </span>
+          <div className="rs-modal-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="rs-modal-header">
+              <span className="rs-form-label">{lightboxPhoto.caption}</span>
               <button
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
                 aria-label="Close photo"
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                className="rs-icon-close-btn"
               >
-                <CloseIcon className="w-4 h-4" />
+                <CloseIcon className="rs-icon-md" />
               </button>
             </div>
             <img
               src={lightboxPhoto.src}
               alt={lightboxPhoto.caption}
-              className="w-full max-h-[75vh] object-contain bg-slate-100"
+              className="rs-lightbox-img"
             />
           </div>
         </div>
