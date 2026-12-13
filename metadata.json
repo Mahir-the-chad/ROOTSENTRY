@@ -1,0 +1,8 @@
+{
+  "name": "ROOTSENTRY",
+  "description": "Early-warning urban tree stress monitoring dashboard for municipal tree-care teams, school campuses, and housing societies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
